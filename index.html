@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Matching System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <h1>🔗 Matching de Usuarios</h1>
+</header>
+
+<div class="toolbar">
+  <input id="search" placeholder="Buscar..." />
+  <select id="filter">
+    <option value="">Todos</option>
+    <option value="NUEVO">Nuevos</option>
+    <option value="MATCHEADO">Matcheados</option>
+    <option value="IGNORADO">Ignorados</option>
+    <option value="DUPLICADO">Duplicados</option>
+  </select>
+  <button onclick="autoMatch()">Auto Match</button>
+</div>
+
+<div class="layout">
+  <div class="panel">
+    <h3>Users</h3>
+    <table id="usersTable"></table>
+  </div>
+
+  <div class="panel">
+    <h3>Employees</h3>
+    <input id="empSearch" placeholder="Buscar empleado..." />
+    <table id="employeesTable"></table>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
