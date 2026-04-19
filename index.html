@@ -1,9 +1,94 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
+  <meta charset="UTF-8">
   <title>Matching System</title>
-  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f5f6fa;
+    }
+
+    header {
+      background: #2f3640;
+      color: white;
+      padding: 15px;
+    }
+
+    .toolbar {
+      padding: 10px;
+      background: #dcdde1;
+    }
+
+    .toolbar input,
+    .toolbar select,
+    .toolbar button {
+      margin-right: 10px;
+      padding: 5px;
+    }
+
+    .layout {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .panel {
+      flex: 1;
+      background: white;
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    tr {
+      border-bottom: 1px solid #ccc;
+      cursor: pointer;
+    }
+
+    tr:hover {
+      background: #f1f2f6;
+    }
+
+    td {
+      padding: 8px;
+    }
+
+    .selected {
+      background: #74b9ff !important;
+      color: white;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 5px;
+      color: white;
+      font-size: 12px;
+    }
+
+    .NUEVO { background: orange; }
+    .MATCHEADO { background: green; }
+    .IGNORADO { background: red; }
+    .DUPLICADO { background: purple; }
+
+    button {
+      cursor: pointer;
+    }
+
+    .empsearch {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 6px;
+    }
+  </style>
 </head>
+
 <body>
 
 <header>
@@ -12,6 +97,7 @@
 
 <div class="toolbar">
   <input id="search" placeholder="Buscar..." />
+
   <select id="filter">
     <option value="">Todos</option>
     <option value="NUEVO">Nuevos</option>
@@ -19,10 +105,12 @@
     <option value="IGNORADO">Ignorados</option>
     <option value="DUPLICADO">Duplicados</option>
   </select>
+
   <button onclick="autoMatch()">Auto Match</button>
 </div>
 
 <div class="layout">
+
   <div class="panel">
     <h3>Users</h3>
     <table id="usersTable"></table>
@@ -30,11 +118,13 @@
 
   <div class="panel">
     <h3>Employees</h3>
-    <input id="empSearch" placeholder="Buscar empleado..." />
+    <input class="empsearch" id="empSearch" placeholder="Buscar empleado..." />
     <table id="employeesTable"></table>
   </div>
+
 </div>
 
 <script src="app.js"></script>
+
 </body>
 </html>

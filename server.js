@@ -63,11 +63,22 @@ app.get('/users', async (req, res) => {
 app.get('/employees', async (req, res) => {
   const { search } = req.query;
 
-  let query = 'SELECT * FROM employees';
+  let query = `
+    SELECT 
+      e.*,
+      CASE 
+        WHEN m.employee_id IS NOT NULL THEN 1
+        ELSE 0
+      END as ya_matcheado
+    FROM employees e
+    LEFT JOIN user_employee_map m
+      ON m.employee_id = e.id
+  `;
+
   let params = [];
 
   if (search) {
-    query += ' WHERE employee_id LIKE ? OR nombre LIKE ?';
+    query += ' WHERE e.employee_id LIKE ? OR e.nombre LIKE ?';
     params = [`%${search}%`, `%${search}%`];
   }
 
@@ -81,13 +92,56 @@ app.get('/employees', async (req, res) => {
 app.post('/match', async (req, res) => {
   const { USERID, employee_id } = req.body;
 
-  await db.query(`
-    INSERT INTO user_employee_map (USERID, employee_id, match_type)
-    VALUES (?, ?, 'manual')
-    ON DUPLICATE KEY UPDATE employee_id = ?, ignored = false
-  `, [USERID, employee_id, employee_id]);
+  try {
+    // 🔒 1. evitar que un employee se use 2 veces
+    const [used] = await db.query(
+      'SELECT * FROM user_employee_map WHERE employee_id = ?',
+      [employee_id]
+    );
 
-  res.json({ ok: true });
+    if (used.length > 0) {
+      return res.status(400).json({
+        error: 'Este empleado ya está matcheado'
+      });
+    }
+
+    // 🔍 2. obtener badge del user
+    const [[user]] = await db.query(
+      'SELECT Badgenumber FROM users WHERE USERID = ?',
+      [USERID]
+    );
+
+    const badge = user.Badgenumber;
+
+    // ✅ 3. matchear seleccionado
+    await db.query(`
+      INSERT INTO user_employee_map (USERID, employee_id, ignored, match_type)
+      VALUES (?, ?, false, 'manual')
+      ON DUPLICATE KEY UPDATE employee_id = ?, ignored = false
+    `, [USERID, employee_id, employee_id]);
+
+    // 🚫 4. ignorar duplicados automáticamente
+    const [duplicates] = await db.query(
+      'SELECT USERID FROM users WHERE Badgenumber = ?',
+      [badge]
+    );
+
+    for (const d of duplicates) {
+      if (d.USERID !== USERID) {
+        await db.query(`
+          INSERT INTO user_employee_map (USERID, ignored)
+          VALUES (?, true)
+          ON DUPLICATE KEY UPDATE ignored = true
+        `, [d.USERID]);
+      }
+    }
+
+    res.json({ ok: true });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error en match' });
+  }
 });
 
 /**
@@ -132,6 +186,57 @@ app.post('/auto-match', async (req, res) => {
   `);
 
   res.json({ ok: true });
+});
+
+app.get('/attendance', async (req, res) => {
+  const { date } = req.query;
+
+  const [rows] = await db.query(`
+    SELECT 
+      e.nombre,
+      e.employee_id,
+      DATE(c.CHECKTIME) as fecha,
+
+      MIN(c.CHECKTIME) as entrada,
+      MAX(c.CHECKTIME) as salida
+
+    FROM checkins c
+
+    JOIN users u ON u.USERID = c.USERID
+
+    JOIN user_employee_map m 
+      ON m.USERID = u.USERID
+      AND m.ignored = 0
+
+    JOIN employees e 
+      ON e.id = m.employee_id
+
+    WHERE DATE(c.CHECKTIME) = ?
+
+    GROUP BY e.id, DATE(c.CHECKTIME)
+    ORDER BY entrada ASC
+  `, [date]);
+
+  const result = rows.map(r => {
+    const entrada = new Date(r.entrada);
+    const salida = new Date(r.salida);
+
+    const diffMs = salida - entrada;
+    const hours = diffMs / (1000 * 60 * 60);
+
+    let estado = 'OK';
+
+    if (entrada.getHours() >= 9) estado = 'TARDE';
+    if (hours < 4) estado = 'INCOMPLETO';
+
+    return {
+      ...r,
+      horas: hours.toFixed(2),
+      estado
+    };
+  });
+
+  res.json(result);
 });
 
 app.listen(3000, () => console.log('API en http://localhost:3000'));

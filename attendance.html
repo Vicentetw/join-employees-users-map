@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Asistencia</title>
+
+  <style>
+    body { font-family: Arial; background: #f5f6fa; }
+
+    h1 { background: #2f3640; color: white; padding: 10px; }
+
+    .toolbar { padding: 10px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    td, th {
+      padding: 10px;
+      border-bottom: 1px solid #ccc;
+      text-align: center;
+    }
+
+    .OK { background: #d4edda; }
+    .TARDE { background: #fff3cd; }
+    .INCOMPLETO { background: #f8d7da; }
+
+  </style>
+</head>
+
+<body>
+
+<h1>📊 Asistencia diaria</h1>
+
+<div class="toolbar">
+  <input type="date" id="date" />
+  <button onclick="loadAttendance()">Cargar</button>
+</div>
+
+<table id="table">
+  <thead>
+    <tr>
+      <th>Empleado</th>
+      <th>Legajo</th>
+      <th>Entrada</th>
+      <th>Salida</th>
+      <th>Horas</th>
+      <th>Estado</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script src="attendance.js"></script>
+
+</body>
+</html>

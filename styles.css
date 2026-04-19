@@ -1,0 +1,61 @@
+body {
+  font-family: Arial;
+  margin: 0;
+  background: #f5f6fa;
+}
+
+header {
+  background: #2f3640;
+  color: white;
+  padding: 15px;
+}
+
+.toolbar {
+  padding: 10px;
+  background: #dcdde1;
+  display: flex;
+  gap: 10px;
+}
+
+.layout {
+  display: flex;
+}
+
+.panel {
+  flex: 1;
+  padding: 10px;
+}
+
+table {
+  width: 100%;
+  background: white;
+  border-collapse: collapse;
+}
+
+td {
+  padding: 8px;
+  border-bottom: 1px solid #ccc;
+  cursor: pointer;
+}
+
+.selected {
+  background: #74b9ff;
+}
+
+.badge {
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: white;
+}
+.empsearch {
+  position: absolute;
+  margin-top: -101px;
+  padding: 5px;
+  width: 50%;
+  
+}
+
+.NUEVO { background: orange; }
+.MATCHEADO { background: green; }
+.IGNORADO { background: red; }
+.DUPLICADO { background: purple; }
